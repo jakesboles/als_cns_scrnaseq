@@ -1,12 +1,12 @@
 #!/bin/bash
-#SBATCH --account b1042
-#SBATCH --partition genomics-himem
+#SBATCH --account b1169
+#SBATCH --partition b1169
 #SBATCH --job-name module_preservation
-#SBATCH --array 1-20
+#SBATCH --array 15
 #SBATCH --nodes 1
 #SBATCH --ntasks-per-node 16
 #SBATCH --mem 300G
-#SBATCH --time 24:00:00
+#SBATCH --time 72:00:00
 #SBATCH --output /projects/b1169/boles/als_cns_scrnaseq/logs/%x_%A_%a.log
 #SBATCH --verbose
 
