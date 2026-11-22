@@ -42,7 +42,10 @@ subclustering_targets <- list(
                       "Type II MF")),
   list(name = "myeloid", tissues = c("brain", "sc", "muscle"),
        cell_types = c("Microglia", "Macrophage", "Monocyte", "Neutrophil",
-                      "Mast cell"))
+                      "Mast cell")),
+  list(name = "muscle_immage", tissues = "muscle",
+       cell_types = c("T-cell", "NK cell", "Mast cell", "Macrophage", "Monocyte",
+                      "Neutrophil", "B-cell"))
 )
 
 fam <- c("tissue", "tissue", "tissue", "cell_type3", "cell_type3", "cell_type3")
