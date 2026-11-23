@@ -43,12 +43,12 @@ subclustering_targets <- list(
   list(name = "myeloid", tissues = c("brain", "sc", "muscle"),
        cell_types = c("Microglia", "Macrophage", "Monocyte", "Neutrophil",
                       "Mast cell")),
-  list(name = "muscle_immage", tissues = "muscle",
+  list(name = "muscle_immune", tissues = "muscle",
        cell_types = c("T-cell", "NK cell", "Mast cell", "Macrophage", "Monocyte",
                       "Neutrophil", "B-cell"))
 )
 
-fam <- c("tissue", "tissue", "tissue", "cell_type3", "cell_type3", "cell_type3")
+fam <- c("tissue", "tissue", "tissue", "cell_type3", "cell_type3", "cell_type3", "cell_type3")
 # Figure out which target this task handles ----------------------------
 
 task_id <- Sys.getenv("SLURM_ARRAY_TASK_ID")
