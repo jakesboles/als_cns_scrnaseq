@@ -13,6 +13,7 @@ suppressMessages({
   library(igraph)
   library(scales)
   library(ComplexUpset)
+  library(patchwork)
 })
 
 setwd("/projects/b1169/boles/als_cns_scrnaseq")
