@@ -166,7 +166,7 @@ plot_df <- df %>%
 label_df <- plot_df %>%
   distinct(order, tissue, total) %>%
   mutate(is_max = total == max(total),
-         label_hjust = if_else(is_max, 1.15, -0.15),
+         label_hjust = if_else(is_max, 1.6, -0.3),
          label_color = if_else(is_max, "white", "black"))
 
 ggplot(plot_df, aes(y = order,
@@ -206,7 +206,7 @@ ggplot(plot_df, aes(y = order,
         plot.margin = margin(0, 0, 0, 0))
 save_figure(last_plot(),
             filename = paste0(plots_dir0, "figure1/deseq2_bars_flipped.pdf"),
-            height = 2.2, width = 6.5)
+            height = 2.5, width = 6.5)
 
 # 3-way dotplot of DEGs? --------------------------------------------------
 
