@@ -122,7 +122,8 @@ upset(intersect_df, list_names,
                   axis.title.x = element_blank(),
                   axis.text.x = element_blank(),
                   axis.ticks.x = element_blank(),
-                  plot.margin = margin(t = 0, r = 0, b = 1, l = 0, unit = "pt")),
+                  plot.margin = margin(t = 0, r = 0, b = 1, l = 0, unit = "pt"),
+                  panel.grid = element_blank()),
           'intersections_matrix' = theme_als_project() +
             theme(axis.text = element_text(color = "black"),
                   axis.title.x = element_blank(),
@@ -133,7 +134,8 @@ upset(intersect_df, list_names,
       )
 ) +
   ggtitle("Microglia DEGs") +
-  theme_als_project(title_size = 7)
+  theme_als_project(title_size = 7) +
+  theme(plot.margin = margin(0, 0, 0, 0))
 
 dev.off()
 
