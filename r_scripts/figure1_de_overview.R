@@ -138,7 +138,7 @@ save_figure(last_plot(),
 # Rotated axis barchart? --------------------------------------------------
 # THIS IS THE USEFUL FIGURE FOR NOW AS OF 12/3/26
 
-df %>% 
+plot_df <- df %>%
   filter(total != 0) %>%
   mutate(celltype = str_replace_all(celltype, "_", " ")) %>%
   mutate(celltype = case_when(celltype == "Endothelial cell" ~ "Endo. cell",
@@ -146,25 +146,42 @@ df %>%
                               celltype == "Smooth muscle cell" ~ "SMC",
                               .default = celltype)) %>%
   mutate(order = paste0(celltype, "_", tissue)) %>%
-  arrange(desc(total)) %>% 
-  mutate(order = fct_inorder(order)) %>% 
+  arrange(desc(total)) %>%
+  mutate(order = fct_inorder(order)) %>%
   pivot_longer(!c(celltype, order, tissue, total),
                values_to = "n",
                names_to = "type") %>%
   mutate(tissue = factor(tissue,
                          levels = c("brain", "sc", "muscle"),
                          labels = c("Motor cortex", "Cervical spinal cord", "Skeletal muscle")),
-         type = factor(type, 
+         type = factor(type,
                        levels = c("sals_only", "c9_only", "shared"),
-                       labels = c("sALS", "C9orf72-ALS", "Both"))) %>%
-  ggplot(aes(y = order,
-             x = n)) + 
+                       labels = c("sALS", "C9orf72-ALS", "Both")))
+
+# One label per bar, showing its grand total, placed just past the bar's
+# tip -- except the single highest-total bar, which (x expand = c(0, 0)
+# leaves it flush against the panel's right edge) has no room past its
+# tip and gets its label pulled inside the bar instead, in white for
+# contrast against the fill.
+label_df <- plot_df %>%
+  distinct(order, tissue, total) %>%
+  mutate(is_max = total == max(total),
+         label_hjust = if_else(is_max, 1.15, -0.15),
+         label_color = if_else(is_max, "white", "black"))
+
+ggplot(plot_df, aes(y = order,
+             x = n)) +
   ggrastr::rasterize(
     geom_bar(aes(fill = type),
              stat = "identity",
              color = "black",
              linewidth = 0),
-    dpi = 600) + 
+    dpi = 600) +
+  geom_text(data = label_df,
+           aes(x = total, y = order, label = total,
+               hjust = label_hjust, color = label_color),
+           inherit.aes = F, size = 2) +
+  scale_color_identity() +
   facet_wrap(. ~ tissue, ncol = 3,
              scales = "free_y") +
   scale_fill_manual(values = c("#0CAA00", "#CC00FF", "darkslategrey")) +
@@ -174,12 +191,12 @@ df %>%
   ) +
   guides(fill = guide_legend(direction = "horizontal",
                              override.aes = list(color = NA))) +
-  xlab("# DEGs") + 
+  xlab("# DEGs") +
   labs(fill = "DEGs versus control in:") +
   ggtitle("Differential expression in the ALS motor circuit") +
   theme_linedraw() +
-  theme_als_project() + 
-  # rotate_x_text(90) + 
+  theme_als_project() +
+  # rotate_x_text(90) +
   theme(axis.title.y = element_blank(),
         legend.box.spacing = unit(0.01, "cm"),
         # legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
