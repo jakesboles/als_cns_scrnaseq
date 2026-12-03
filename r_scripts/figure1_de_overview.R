@@ -206,7 +206,7 @@ ggplot(plot_df, aes(y = order,
         plot.margin = margin(0, 0, 0, 0))
 save_figure(last_plot(),
             filename = paste0(plots_dir0, "figure1/deseq2_bars_flipped.pdf"),
-            height = 2.5, width = 6.5)
+            height = 2.7, width = 6.5)
 
 # 3-way dotplot of DEGs? --------------------------------------------------
 
