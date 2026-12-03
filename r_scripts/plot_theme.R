@@ -1,8 +1,9 @@
 # Shared plot-styling helpers for consistent figures across this
 # project: theme_als_project() is a theme() overlay (not a full theme)
 # pinning plot/axis/legend/strip text and legend key size to one
-# consistent look, usable on any ggplot-returning call (raw ggplot2,
-# DimPlot(), dittoSeq, etc.). rotate_x_text() and no_key_outline() are
+# consistent look and dropping panel grid lines, usable on any
+# ggplot-returning call (raw ggplot2, DimPlot(), dittoSeq, etc.).
+# rotate_x_text() and no_key_outline() are
 # separate opt-in helpers (axis-text rotation; stripping geom_tile()/
 # geom_col()'s outline colour from just the legend key, not the plot)
 # since not every plot needs them. save_figure() wraps ggsave() with
@@ -34,7 +35,8 @@ theme_als_project <- function(base_size = 6,
     legend.key = element_rect(fill = NA, color = NA),
     strip.text = element_text(size = base_size, face = "plain",
                               color = text_color),
-    strip.background = element_rect(fill = strip_fill, color = "black")
+    strip.background = element_rect(fill = strip_fill, color = "black"),
+    panel.grid = element_blank()
   )
 }
 
