@@ -91,7 +91,8 @@ stats  %>%
   theme(legend.box.spacing = unit(0.05, "cm"),
         legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
         # strip.text = element_text(size = 7),
-        legend.position = "bottom")
+        legend.position = "bottom",
+        plot.margin = margin(0, 0, 0, 0))
 save_figure(plot = last_plot(),
             filename = paste0(plots_dir0, "figure1/speckle_volcanoes.pdf"),
             height = 2.25, width = 6.5)

@@ -36,7 +36,7 @@ theme_als_project <- function(base_size = 6,
     strip.text = element_text(size = base_size, face = "plain",
                               color = text_color),
     strip.background = element_rect(fill = strip_fill, color = "black"),
-    panel.grid = element_blank()
+    plot.margin = margin(0, 0, 0, 0)
   )
 }
 

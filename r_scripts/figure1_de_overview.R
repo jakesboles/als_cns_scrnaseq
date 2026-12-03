@@ -103,14 +103,14 @@ df %>%
                          labels = c("Motor cortex", "Cervical spinal cord", "Skeletal muscle")),
          type = factor(type, 
                        levels = c("sals_only", "c9_only", "shared"),
-                       labels = c("sALS only", "C9orf72-ALS only", "Both"))) %>%
+                       labels = c("sALS", "C9orf72-ALS", "Both"))) %>%
   ggplot(aes(x = order,
              y = n)) + 
   ggrastr::rasterize(
     geom_bar(aes(fill = type),
            stat = "identity",
            color = "black",
-           linewidth = 0.25),
+           linewidth = 0),
     dpi = 600) + 
   facet_wrap(. ~ tissue, ncol = 3,
              scales = "free_x") +
@@ -129,12 +129,14 @@ df %>%
   theme(axis.title.x = element_blank(),
         legend.box.spacing = unit(0.05, "cm"),
         legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
-        strip.text = element_text(size = 7))
+        strip.text = element_text(size = 6),
+        plot.margin = margin(0, 0, 0, 0))
 save_figure(last_plot(),
             filename = paste0(plots_dir0, "figure1/deseq2_bars.pdf"),
             height = 2.2, width = 6.5)
 
 # Rotated axis barchart? --------------------------------------------------
+# THIS IS THE USEFUL FIGURE FOR NOW AS OF 12/3/26
 
 df %>% 
   filter(total != 0) %>%
@@ -154,14 +156,14 @@ df %>%
                          labels = c("Motor cortex", "Cervical spinal cord", "Skeletal muscle")),
          type = factor(type, 
                        levels = c("sals_only", "c9_only", "shared"),
-                       labels = c("sALS only", "C9orf72-ALS only", "Both"))) %>%
+                       labels = c("sALS", "C9orf72-ALS", "Both"))) %>%
   ggplot(aes(y = order,
              x = n)) + 
   ggrastr::rasterize(
     geom_bar(aes(fill = type),
              stat = "identity",
              color = "black",
-             linewidth = 0.25),
+             linewidth = 0),
     dpi = 600) + 
   facet_wrap(. ~ tissue, ncol = 3,
              scales = "free_y") +
@@ -183,10 +185,11 @@ df %>%
         # legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
         # strip.text = element_text(size = 7),
         legend.position = "bottom",
-        panel.spacing = unit(0.05, "cm"))
+        panel.spacing = unit(0.05, "cm"),
+        plot.margin = margin(0, 0, 0, 0))
 save_figure(last_plot(),
             filename = paste0(plots_dir0, "figure1/deseq2_bars_flipped.pdf"),
-            height = 2.75, width = 6.5)
+            height = 2.2, width = 6.5)
 
 # 3-way dotplot of DEGs? --------------------------------------------------
 
