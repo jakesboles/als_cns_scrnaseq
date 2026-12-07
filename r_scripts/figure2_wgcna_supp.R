@@ -1,17 +1,22 @@
 # Supplementary WGCNA figure for the microglial consensus module
 # analysis (wgcna_consensus_cns.R/wgcna_consensus_analysis.R output):
-# the dendrogram and soft-power diagnostics are embedded as already-
-# rendered images (no recomputation), and a heatmap of each module's
-# omnibus LMM significance for group/tissue/group:tissue is rebuilt by
-# re-running joint_tests() on the already-fitted lmer() models saved in
-# lmer_stats.rds -- a cheap post-hoc summary, not a model refit -- to
-# justify the focus on the turquoise and blue modules used elsewhere in
-# figure2. Interactive, not a SLURM job.
+# the dendrogram and soft-power diagnostics are redrawn directly from
+# the saved hdWGCNA experiment object via PlotDendrogram()/
+# PlotSoftPowers() (reattached to a dummy Seurat object -- no raw
+# counts or real cells needed, so still no recomputation of TOM/power
+# testing), avoiding cowplot::draw_image()/magick entirely. A heatmap
+# of each module's omnibus LMM significance for group/tissue/
+# group:tissue is rebuilt by re-running joint_tests() on the
+# already-fitted lmer() models saved in lmer_stats.rds -- a cheap
+# post-hoc summary, not a model refit -- to justify the focus on the
+# turquoise and blue modules used elsewhere in figure2. Interactive,
+# not a SLURM job.
 
 library(ggplot2)
 library(tidyverse)
 library(patchwork)
-library(cowplot)
+library(hdWGCNA)
+library(Seurat)
 library(lme4)
 library(emmeans)
 
@@ -20,25 +25,41 @@ setwd("/projects/b1169/boles/als_cns_scrnaseq")
 source("r_scripts/plot_theme.R")
 
 in_dir <- "results/wgcna_consensus/Microglia/"
+data_dir <- "data/wgcna_consensus/Microglia/"
 plots_dir <- "figures/figure2/"
 dir.create(plots_dir, recursive = T, showWarnings = F)
+
+wgcna_name <- "Microglia"
 
 # Matches figure2_wgcna_viz.R's modules of interest/colors -------------
 
 mois <- c("blue", "turquoise")
 moi_colors <- c("#B5175E", "#007A87")
 
-# Dendrogram + soft power -- embedded as-is, no recomputation ---------------
-# Both were already rendered by wgcna_consensus_cns.R; reusing them
-# directly avoids reattaching the saved hdWGCNA experiment to a dummy
-# Seurat object just to redraw plots whose underlying data hasn't
-# changed.
+# Dendrogram + soft power -- redrawn from the saved hdWGCNA experiment ------
+# wgcna_consensus_cns.R only ever saved @misc[[wgcna_name]] (see that
+# script's header), not a full Seurat object, so it's reattached here
+# to a dummy object just large enough to hold it (real cells/counts
+# aren't needed -- PlotDendrogram()/PlotSoftPowers() only read from the
+# experiment list itself). No TOM/soft-power recomputation either way.
 
-dendro_panel <- ggdraw() +
-  draw_image(paste0(in_dir, "dendrogram.png"))
+wgcna_experiment <- readRDS(paste0(data_dir, "wgcna_experiment.rds"))
 
-softpower_panel <- ggdraw() +
-  draw_image(paste0(in_dir, "soft_power.png"))
+dummy_mat <- matrix(0,
+                    nrow = length(wgcna_experiment$wgcna_genes),
+                    ncol = 3,
+                    dimnames = list(wgcna_experiment$wgcna_genes,
+                                    paste0("cell", 1:3)))
+
+obj <- CreateSeuratObject(counts = dummy_mat)
+obj@misc[[wgcna_name]] <- wgcna_experiment
+obj <- SetActiveWGCNA(obj, wgcna_name)
+
+dendro_panel <- wrap_elements(
+  grid::grid.grabExpr(PlotDendrogram(obj, main = "Microglia dendrogram"))
+)
+
+softpower_panel <- wrap_plots(PlotSoftPowers(obj), ncol = 2)
 
 # LMM significance heatmap ---------------------------------------------
 # wgcna_consensus_analysis.R saved the fitted lmer() models
