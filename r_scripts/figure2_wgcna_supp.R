@@ -74,6 +74,11 @@ pdf(file = paste0(plots_dir, "wgcna_soft_powers.pdf"),
 wrap_plots(p_list, ncol = 2)
 dev.off()
 
+pdf(file = paste0(plots_dir, "wgcna_eigengene_correlations.pdf"),
+    height = 4, width = 4, bg = "white")
+ModuleCorrelogram(obj)
+dev.off()
+
 # LMM significance heatmap ---------------------------------------------
 # NOT USED
 # wgcna_consensus_analysis.R saved the fitted lmer() models
