@@ -18,10 +18,10 @@ data_dir <- paste0("data/19_subclustering3/microglia/")
 
 plots_dir <- "figures/figure2/"
 
-mois <- c("blue", "turquoise")
-moi_names <- c("ALS module 1", "ALS module 2")
-# moi_colors <- c("#3B3B98", "#8C510A")
-moi_colors <- c("#B5175E", "#007A87")
+mois <- c("blue", "turquoise", "green")
+moi_names <- c("ALS module 1", "ALS module 2", "ALS module 3")
+# moi_colors <- c(, "#8C510A")
+moi_colors <- c("#B5175E", "#007A87", "#E06A2C")
 
 # kME plots ---------------------------------------------------------------
 
@@ -87,7 +87,8 @@ obj <- AddMetaData(obj,
 
 module_grads <- list(
   c("#E6E6E6", "#E7A3C0", "#B5175E", "#5E0A30"),
-  c("#E6E6E6", "#9CCFD4", "#007A87", "#003E45")
+  c("#E6E6E6", "#9CCFD4", "#007A87", "#003E45"),
+  c("#E6E6E6", "#F0B496", "#E06A2C", "#703516")
 )
 
 embeddings <- Embeddings(obj, reduction = "umap")
@@ -143,57 +144,57 @@ pb <- scores %>%
   distinct(orig.ident,
            .keep_all = T)
 
-p1 <- pb %>%
-  ggplot(aes(x = group,
-             y = !!sym(paste0(mois[i], "_UCell_kNN")))) + 
-  geom_quasirandom(aes(color = group),
-                   shape = 16,
-                   size = 1,
-                   alpha = 0.7) + 
-  stat_summary(fun = mean,
-               geom = "crossbar",
-               linewidth = 0.1) +
-  stat_summary(fun.data = mean_se,
-               geom = "errorbar",
-               linewidth = 0.12,
-               width = 0.6) +
-  facet_wrap(. ~ tissue,
-             nrow = 1) + 
-  scale_color_manual(values = c("#b8b0a8", "#0CAA00", "#CC00FF")) + 
-  # labs(y = paste0(str_to_title(mois[i]), " module score")) +
-  theme_linedraw() +
-  theme_als_project() +
-  theme(axis.title.x = element_blank(),
-        legend.title = element_blank(),
-        legend.position = "none",
-        axis.text.x = element_blank(),
-        axis.ticks.x = element_blank())
-
-p2 <- scores %>% 
-  ggplot(aes(x = group,
-             y = !!sym(paste0(mois[i], "_UCell_kNN")))) + 
-  geom_violin(aes(fill = group),
-              linewidth = 0.25) + 
-  facet_wrap(. ~ tissue,
-             nrow = 1) + 
-  scale_fill_manual(values = c("#b8b0a8", "#0CAA00", "#CC00FF")) + 
-  # labs(y = paste0(str_to_title(mois[i]), " module score")) +
-  theme_linedraw() +
-  theme_als_project() +
-  rotate_x_text(45) +
-  theme(axis.title.x = element_blank(),
-        legend.title = element_blank(),
-        legend.position = "none",
-        axis.ticks.x = element_blank(),
-        strip.text = element_blank())
-
-p1 + p2 + 
-  plot_layout(ncol = 1) &
-  theme(panel.spacing = unit(0, "pt"),
-        plot.margin = margin(t = 0, b =))
-save_figure(last_plot(),
-            filename = paste0(plots_dir, "wgcna_module", i, "_expression_patch.pdf"),
-            height = 2, width = 1.5)
+# p1 <- pb %>%
+#   ggplot(aes(x = group,
+#              y = !!sym(paste0(mois[i], "_UCell_kNN")))) + 
+#   geom_quasirandom(aes(color = group),
+#                    shape = 16,
+#                    size = 1,
+#                    alpha = 0.7) + 
+#   stat_summary(fun = mean,
+#                geom = "crossbar",
+#                linewidth = 0.1) +
+#   stat_summary(fun.data = mean_se,
+#                geom = "errorbar",
+#                linewidth = 0.12,
+#                width = 0.6) +
+#   facet_wrap(. ~ tissue,
+#              nrow = 1) + 
+#   scale_color_manual(values = c("#b8b0a8", "#0CAA00", "#CC00FF")) + 
+#   # labs(y = paste0(str_to_title(mois[i]), " module score")) +
+#   theme_linedraw() +
+#   theme_als_project() +
+#   theme(axis.title.x = element_blank(),
+#         legend.title = element_blank(),
+#         legend.position = "none",
+#         axis.text.x = element_blank(),
+#         axis.ticks.x = element_blank())
+# 
+# p2 <- scores %>% 
+#   ggplot(aes(x = group,
+#              y = !!sym(paste0(mois[i], "_UCell_kNN")))) + 
+#   geom_violin(aes(fill = group),
+#               linewidth = 0.25) + 
+#   facet_wrap(. ~ tissue,
+#              nrow = 1) + 
+#   scale_fill_manual(values = c("#b8b0a8", "#0CAA00", "#CC00FF")) + 
+#   # labs(y = paste0(str_to_title(mois[i]), " module score")) +
+#   theme_linedraw() +
+#   theme_als_project() +
+#   rotate_x_text(45) +
+#   theme(axis.title.x = element_blank(),
+#         legend.title = element_blank(),
+#         legend.position = "none",
+#         axis.ticks.x = element_blank(),
+#         strip.text = element_blank())
+# 
+# p1 + p2 + 
+#   plot_layout(ncol = 1) &
+#   theme(panel.spacing = unit(0, "pt"),
+#         plot.margin = margin(t = 0, b =))
+# save_figure(last_plot(),
+#             filename = paste0(plots_dir, "wgcna_module", i, "_expression_patch.pdf"),
+#             height = 2, width = 1.5)
 
 for (i in seq_along(mois)){
   p <- ggplot(data = scores,
@@ -229,7 +230,7 @@ for (i in seq_along(mois)){
              step.increase = 0.05) +
     scale_fill_manual(values = c("#D6D2CF", "#79D073", "#E373FF")) + 
     scale_color_manual(values = c("#514E4C", "#065500", "#660080")) +
-    scale_y_log10() +
+    scale_y_log10() + # toggle on/off as needed for the plot
     labs(y = "Module score") + 
     ggtitle(paste0("Module ", i, " expression")) +
     theme_linedraw() + 

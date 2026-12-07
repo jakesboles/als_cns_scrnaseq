@@ -26,7 +26,7 @@ source("r_scripts/plot_theme.R")
 
 in_dir <- "results/wgcna_consensus/Microglia/"
 data_dir <- "data/wgcna_consensus/Microglia/"
-plots_dir <- "figures/figure2/"
+plots_dir <- "figures/supp3/"
 dir.create(plots_dir, recursive = T, showWarnings = F)
 
 wgcna_name <- "Microglia"
@@ -55,13 +55,27 @@ obj <- CreateSeuratObject(counts = dummy_mat)
 obj@misc[[wgcna_name]] <- wgcna_experiment
 obj <- SetActiveWGCNA(obj, wgcna_name)
 
-dendro_panel <- wrap_elements(
-  grid::grid.grabExpr(PlotDendrogram(obj, main = "Microglia dendrogram"))
-)
+pdf(file = paste0(plots_dir, "wgcna_denodrogram.pdf"),
+    height = 4, width = 4, bg = "white")
+PlotDendrogram(obj, main = "Microglia dendrogram")
+dev.off()
 
-softpower_panel <- wrap_plots(PlotSoftPowers(obj), ncol = 2)
+plot_list <- PlotSoftPowers(obj)
+tissue_groups <- c("Motor cortex", "Cervical spinal cord")
+
+p_list <- lapply(seq_along(tissue_groups), function(i){
+  plot_list[[i]][[1]] +
+    ggtitle(paste0("Tissue: ", tissue_groups[i])) +
+    theme(plot.title = element_text(hjust = 0.5))
+})
+
+pdf(file = paste0(plots_dir, "wgcna_soft_powers.pdf"),
+    height = 4, width = 8, bg = "white")
+wrap_plots(p_list, ncol = 2)
+dev.off()
 
 # LMM significance heatmap ---------------------------------------------
+# NOT USED
 # wgcna_consensus_analysis.R saved the fitted lmer() models
 # (lmer_stats.rds) but never saved module identity alongside them --
 # cols[i]/color[i] there were derived from module_scores_ucell.csv's
@@ -84,15 +98,28 @@ if (length(fit) != length(modules_ordered)){
        "lmer_stats.rds was last saved.")
 }
 
-sig_list <- map2(fit, modules_ordered, function(f, m){
-  joint_tests(f) %>%
-    as.data.frame() %>%
-    rename(model.term = `model term`) %>%
-    mutate(module = m)
-})
-sig_df <- list_rbind(sig_list)
+# jt <- list()
+sig_df <- matrix(nrow = length(fit),
+                 ncol = 4)
 
-sig_df <- sig_df %>%
+for (i in seq_along(fit)){
+  jt <- joint_tests(fit[[i]])
+  
+  sig_df[i, 1] <- modules_ordered[i]
+  sig_df[i, c(2:4)] <- jt$p.value
+}
+
+sig_df <- sig_df %>% 
+  as.data.frame()
+colnames(sig_df) <- c("module", "group", "tissue", "group:tissue")
+
+
+plot_df <- sig_df %>% 
+  pivot_longer(!module, 
+               names_to = "model.term",
+               values_to = "p.value") %>%
+  mutate(p.value = as.numeric(p.value)) %>%
+  mutate(p.value = p.adjust(p.value)) %>% 
   mutate(sig = case_when(p.value < 0.001 ~ "***",
                          p.value < 0.01 ~ "**",
                          p.value < 0.05 ~ "*",
@@ -103,7 +130,7 @@ sig_df <- sig_df %>%
 
 # Order modules by strongest signal, most significant at top -- this is
 # the part meant to visually justify focusing on blue/turquoise.
-module_order <- sig_df %>%
+module_order <- plot_df %>%
   group_by(module) %>%
   summarise(min_p = min(p.value)) %>%
   arrange(min_p) %>%
@@ -112,22 +139,17 @@ module_order <- sig_df %>%
 label_colors <- setNames(rep("black", length(module_order)), module_order)
 label_colors[mois] <- moi_colors
 
-sig_heatmap <- sig_df %>%
+plot_df %>%
+  group_by(model.term) %>%
+  mutate(scaled = scale(p.value)[1]) %>% print(n = 100)
   mutate(module = factor(module, levels = module_order)) %>%
-  ggplot(aes(x = model.term, y = module)) +
+  ggplot(aes(y = model.term, x = module)) +
   geom_tile(aes(fill = -log10(p.value)), color = "black") +
   geom_text(aes(label = sig)) +
   scale_fill_gradient(low = "white", high = "firebrick") +
   scale_y_discrete(limits = rev) +
-  labs(x = NULL, y = NULL, fill = "-log10(p)") +
+  labs(x = NULL, y = NULL, fill = "-log10(padj)") +
   theme_minimal() +
   theme_als_project() +
-  theme(axis.text.y = element_text(color = rev(label_colors[module_order])),
-        axis.ticks = element_blank())
-
-# Assemble -----------------------------------------------------------------
-
-(dendro_panel + softpower_panel) / sig_heatmap
-save_figure(last_plot(),
-            filename = paste0(plots_dir, "wgcna_supp_microglia.pdf"),
-            height = 8, width = 8)
+  rotate_x_text(90) +
+  theme(axis.ticks = element_blank())
