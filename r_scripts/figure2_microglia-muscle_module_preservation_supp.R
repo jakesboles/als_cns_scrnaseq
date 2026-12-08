@@ -207,6 +207,62 @@ write.csv(pres_df,
           file = paste0(data_dir, "wgcna_preservation_calls.csv"),
           row.names = F)
 
+# Basic heatmap showing preservation w/o LMM ------------------------------
+
+pres_df %>% 
+  group_by(preserved, ref, test) %>% 
+  summarize(n = n()) %>% 
+  pivot_wider(names_from = "preserved",
+              values_from = n) %>% 
+  mutate_at(vars(`TRUE`, `FALSE`),
+            ~ if_else(is.na(.), 0, .)) %>% 
+  mutate(total = `TRUE` + `FALSE`) %>%
+  mutate(label = paste0(`TRUE`, "/", total),
+         prop = `TRUE` / total) %>%
+  mutate(test = factor(test,
+                     levels = c("Microglia_consensus", "Microglia_brain", "Microglia_sc", "Macrophage_sc", "Macrophage_muscle", "Monocyte_muscle"),
+                     labels = c("Microglia\n(consensus)", "Microglia\n(motor cortex)", "Microglia\n(spinal cord)", "Macrophage\n(spinal cord)", "Macrophage\n(skeletal muscle)", "Monocyte\n(skeletal muscle)")),
+         ref = factor(ref,
+                       levels = c("Microglia_consensus", "Microglia_brain", "Microglia_sc", "Macrophage_sc", "Macrophage_muscle", "Monocyte_muscle"),
+                       labels = c("Microglia\n(consensus)", "Microglia\n(motor cortex)", "Microglia\n(spinal cord)", "Macrophage\n(spinal cord)", "Macrophage\n(skeletal muscle)", "Monocyte\n(skeletal muscle)"))) %>%
+  # mutate(to = case_when(to == "Microglia_sc" ~ "Microglia\n(spinal cord)",
+  #                       to == "Microglia_brain" ~ "Microglia\n(motor cortex)",
+  #                       to == "Macrophage_muscle" ~ "Macrophage\n(skeletal muscle)",
+  #                       to == "Macrophage_sc" ~ "Macrophage\n(spinal cord)",
+  #                       to == "Monocyte_muscle" ~ "Monocyte\n(skeletal muscle)"),
+  #        from = case_when(from == "Microglia_sc" ~ "Microglia\n(spinal cord)",
+  #                         from == "Microglia_brain" ~ "Microglia\n(motor cortex)",
+  #                         from == "Macrophage_muscle" ~ "Macrophage\n(skeletal muscle)",
+  #                         from == "Macrophage_sc" ~ "Macrophage\n(spinal cord)",
+  #                         from == "Monocyte_muscle" ~ "Monocyte\n(skeletal muscle)")) %>%
+  ggplot(aes(x = test,
+             y = ref)) + 
+  geom_tile(aes(fill = prop)) + 
+  geom_text(aes(label = label)) + 
+  scale_fill_gradient2(low = "#C26F00",
+                       high = "#4E4290",
+                       midpoint = 0.5,
+                       mid = "#ECF0EC",
+                       na.value = "black") + 
+  scale_y_discrete(expand = c(0, 0),
+                   limits = rev) + 
+  scale_x_discrete(expand = c(0, 0)) +
+  labs(x = "Projected to",
+       y = "Modules from",
+       fill = "Proportion of\nmodules preserved") +
+  theme_minimal() + 
+  theme_als_project() +
+  rotate_x_text(90) +
+  theme(axis.ticks = element_blank(),
+        panel.grid = element_blank(),
+        axis.text = element_text(color = "black"),
+        axis.text.y = element_text(hjust = 0.5),
+        panel.background = element_rect(fill="black"),
+        panel.border = element_blank())
+save_figure(last_plot(),
+            filename = paste0(plots_dir, "wgcna_preservation_basic_heatmap.pdf"),
+            height = 3.25, width = 3.5)
+
 # Split-tile preservation heatmap ------------------------------------------
 
 n_net <- length(net_order)
