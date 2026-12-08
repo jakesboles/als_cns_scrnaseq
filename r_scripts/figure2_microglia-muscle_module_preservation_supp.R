@@ -238,7 +238,8 @@ pres_df %>%
   ggplot(aes(x = test,
              y = ref)) + 
   geom_tile(aes(fill = prop)) + 
-  geom_text(aes(label = label)) + 
+  geom_text(aes(label = label),
+            size = 5 / .pt) + 
   scale_fill_gradient2(low = "#C26F00",
                        high = "#4E4290",
                        midpoint = 0.5,
@@ -250,21 +251,22 @@ pres_df %>%
   labs(x = "Projected to",
        y = "Modules from",
        fill = "Proportion of\nmodules preserved") +
+  ggtitle("Microglia - muscle myeloid co-expression preservation") +
   theme_minimal() + 
-  theme_als_project() +
+  theme_als_project(title_size = 7) +
   rotate_x_text(90) +
   theme(axis.ticks = element_blank(),
         panel.grid = element_blank(),
         axis.text = element_text(color = "black"),
-        axis.text.y = element_text(hjust = 0.5),
         panel.background = element_rect(fill="black"),
-        panel.border = element_blank())
+        panel.border = element_blank(),
+        legend.box.spacing = unit(0.01, "cm"))
 save_figure(last_plot(),
             filename = paste0(plots_dir, "wgcna_preservation_basic_heatmap.pdf"),
-            height = 3.25, width = 3.5)
+            height = 2.5, width = 3.25)
 
 # Split-tile preservation heatmap ------------------------------------------
-
+# NONE OF THE FOLLOWING IS USED IN MANUSCRIPT
 n_net <- length(net_order)
 
 split_df <- pres_df %>%
