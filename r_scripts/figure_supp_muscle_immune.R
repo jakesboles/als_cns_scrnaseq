@@ -31,7 +31,10 @@ target_name <- "muscle_immune" # change this to switch targets
 
 data_dir <- paste0("data/milo/", target_name, "/")
 
-results_dir <- "figures/supp_muscle_immune/"
+results_dir <- "figures/supp4/"
+dir.create(results_dir,
+           showWarnings = F,
+           recursive = T)
 
 # Load the Milo object and reattach a UMAP for plotting ---------------------
 # milo.R's saved Milo object has no UMAP reduction -- see header note
@@ -178,17 +181,18 @@ for (i in seq_along(plot_data)){
   
 }
 
-wrap_plots(p_list[[1]], p_list[[2]],
+p <- wrap_plots(p_list[[1]], p_list[[2]],
            nrow = 1,
            guides = "collect") & 
   theme(legend.position = "bottom",
         legend.box = "horizontal",
         legend.box.spacing = unit(0.1, "cm"),
+        legend.key.width = unit(0.5, "cm"),
         axis.title.x = element_blank(),
         axis.title.y = element_blank(),
         theme(plot.margin = margin(0, 0, 0, 0, "pt")),
         legend.text = element_text(margin = margin(t = 0.02, unit = "cm")))
-save_figure(last_plot(),
+save_figure(p,
             filename = paste0(results_dir, "milo_umap.pdf"),
             height = 2, width = 4)
 
@@ -210,9 +214,21 @@ obj[["RNA"]]$data <- data_mat
 obj[["harmony"]] <- harmony
 obj[["umap"]] <- umap
 
-DimPlot_scCustom(obj,
+p <- DimPlot_scCustom(obj,
                  group.by = "cell_type3",
-                 reduction = "umap")
+                 reduction = "umap",
+                 raster = T,
+                 raster.dpi = c(1200, 1200),
+                 pt.size = 4) + 
+  ggtitle("Muscle immune cells") +
+  umap_labs + 
+  theme_als_project(title_size = 7) + 
+  umap_theme + 
+  theme(legend.text = element_text(margin = margin(r = 0.01, unit = "cm")),
+        legend.box.spacing = unit(0.1, "cm"))
+save_figure(p,
+            filename = paste0(results_dir, "muscle_immune_umap.pdf"),
+            height = 2, width = 3)
 
 x_order <- obj@meta.data %>% 
   distinct(orig.ident, .keep_all = T) %>% 
@@ -227,8 +243,21 @@ x_order <- obj@meta.data %>%
 dittoBarPlot(obj,
              group.by = "orig.ident",
              var = "cell_type3",
-             x.reorder = x_order) + 
-  theme_als_project()
+             x.reorder = x_order,
+             color.panel = DiscretePalette_scCustomize(length(unique(obj$cell_type3)),
+                                                       "polychrome")) + 
+  ggtitle("Muscle immune cell proportions per sample") +
+  labs(y = "Proportion of immune cells") +
+  scale_y_continuous(expand = c(0, 0)) +
+  theme_als_project(title_size = 7) + 
+  theme(legend.text = element_text(margin = margin(r = 0.01, unit = "cm")),
+        legend.box.spacing = unit(0.1, "cm"),
+        axis.title.x = element_blank(),
+        axis.ticks.x = element_blank())
+save_figure(last_plot(),
+            filename = paste0(results_dir, "muscle_immune_props_bars.pdf"),
+            height = 2,
+             width = 5.5)
 
 # WGCNA results -----------------------------------------------------------
 
@@ -237,41 +266,81 @@ cells <- unique(obj$cell_type3)
 lm <- list()
 emm <- list()
 cld <- list()
+jt <- list()
 
 for (i in seq_along(cells)){
   
-  scores <- read.csv(paste0("results/wgcna_single/muscle/", cells[i], "/module_scores_ucell.csv"))
+  scores_path <- paste0("results/wgcna_single/muscle/", cells[i], "/module_scores_ucell.csv")
+  
+  scores <- tryCatch({
+    read.csv(scores_path)
+  }, error = function(e){
+    message("Skipping ", cells[i], " -- could not read ", scores_path, ": ",
+            conditionMessage(e))
+    NULL
+  })
+  
+  if (is.null(scores)){
+    next
+  }
   
   cols <- colnames(scores)[str_detect(colnames(scores), "_UCell_kNN")]
   
   lm[[i]] <- list()
   emm[[i]] <- list()
   cld[[i]] <- list()
+  jt[[i]] <- list()
   
   for (j in cols){
     df <- scores %>%
       dplyr::rename("active_module" = j)
     
     lm[[i]][[j]] <- lme4::lmer(active_module ~ group + (1|orig.ident),
-                      data = df)
-    
-    # summary(fit)
+                               data = df)
     
     emm[[i]][[j]] <- emmeans(lm[[i]][[j]], pairwise ~ group)
-    # write.csv(emm$emmeans,
-    #           file = paste0(tab_dir, cell, "_", col, "_emmeans.csv"),
-    #           row.names = F)
-    # write.csv(emm$contrasts,
-    #           file = paste0(tab_dir, cell, "_", col, "_contrasts.csv"),
-    #           row.names = F)
     
     cld[[i]][[j]] <- multcomp::cld(emm[[i]][[j]],
-                         Letters = letters)
-    # write.csv(cld,
-    #           file = paste0(tab_dir, cell, "_", col, "_cld.csv"))
+                                   Letters = letters)
+    
+    jt[[i]][[j]] <- joint_tests(lm[[i]][[j]])
   }
   
-  names(lm[[i]]) <- names(emm[[i]]) <- names(cld[[i]]) <- str_remove_all(cols, "_UCell_kNN")
+  names(lm[[i]]) <- names(emm[[i]]) <- names(cld[[i]]) <- names(jt[[i]]) <- str_remove_all(cols, "_UCell_kNN")
 }
 
-names(lm) <- names(emm) <- names(cld) <- cells
+names(lm) <- names(emm) <- names(cld) <- names(jt) <- cells
+
+sig_df <- list()
+
+for (i in seq_along(jt)){
+  sig_df[[i]] <- matrix(nrow = length(jt[[i]]),
+                        ncol = 3)
+  
+  for (j in seq_along(jt[[i]])){
+    sig_df[[i]][[j, 1]] <- names(jt[[i]])[j]
+    sig_df[[i]][[j, 2]] <- jt[[i]][[j]]$p.value
+  }
+  
+  sig_df[[i]][, 3] <- names(jt)[i]
+  
+  sig_df[[i]] <- as.data.frame(sig_df[[i]])
+  
+  colnames(sig_df[[i]]) <- c("module", "pval", "cell")
+  
+}
+
+names(sig_df) <- names(jt)
+
+list_rbind(sig_df) %>% 
+  filter(cell %in% c("Monocyte", "Macrophage", "Neutrophil")) %>%
+  group_by(cell) %>% 
+  mutate(padj = p.adjust(pval)) %>% 
+  ungroup() %>%
+  mutate(sig = if_else(pval < 0.05, "Y", "N")) %>% 
+  filter(sig == "Y")
+  group_by(cell, sig) %>% 
+  summarize(n = n())
+
+# Highlight monocyte magenta module - only pval < 0.05 --------------------
+
