@@ -21,11 +21,23 @@ suppressMessages({
   library(emmeans)
   library(multcomp)
   library(lme4)
+  library(lmerTest)
 })
 
 setwd("/projects/b1169/boles/als_cns_scrnaseq")
 
 source("r_scripts/plot_theme.R")
+
+# Fit with lmerTest::lmer() below, not plain lme4::lmer() -- without it,
+# emmeans::joint_tests() has no Satterthwaite df to draw on and falls
+# back to asymptotic (Wald) inference (df2 = Inf for every term).
+# emm_options(lmerTest.limit = Inf) is also needed regardless of model
+# count/size here: emmeans::emm_basis.merMod() hard-caps Satterthwaite
+# at this option (default 3000 observations) and silently falls back to
+# df2 = Inf above it -- see wgcna_consensus_analysis.R's header and
+# als_cns_visium's c2l_downstream_analysis.R, which diagnosed this
+# directly against emmeans's own source.
+emm_options(lmerTest.limit = Inf)
 
 target_name <- "muscle_immune" # change this to switch targets
 
@@ -295,7 +307,7 @@ for (i in seq_along(cells)){
     df <- scores %>%
       dplyr::rename("active_module" = j)
     
-    lm[[i]][[j]] <- lme4::lmer(active_module ~ group + (1|orig.ident),
+    lm[[i]][[j]] <- lmerTest::lmer(active_module ~ group + (1|orig.ident),
                                data = df)
     
     emm[[i]][[j]] <- emmeans(lm[[i]][[j]], pairwise ~ group)
