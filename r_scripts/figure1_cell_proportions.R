@@ -87,7 +87,7 @@ stats  %>%
                              override.aes = list(size = 2))) + 
   ggtitle("Cell proportion changes in the ALS motor circuit") +
   theme_linedraw() +
-  theme_als_project() + 
+  theme_als_project(title_size = 7) + 
   theme(legend.box.spacing = unit(0.05, "cm"),
         legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
         # strip.text = element_text(size = 7),

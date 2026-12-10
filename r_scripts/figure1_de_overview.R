@@ -195,7 +195,7 @@ ggplot(plot_df, aes(y = order,
   labs(fill = "DEGs versus control in:") +
   ggtitle("Differential expression in the ALS motor circuit") +
   theme_linedraw() +
-  theme_als_project() +
+  theme_als_project(title_size = 7) +
   # rotate_x_text(90) +
   theme(axis.title.y = element_blank(),
         legend.box.spacing = unit(0.01, "cm"),

@@ -198,29 +198,30 @@ plot_fc_scatter <- function(tissue_1, contrast_1, tissue_2, contrast_2,
     theme_als_project(title_size = 7) +
     theme(axis.text = element_text(color = "black"),
           legend.box.spacing = unit(0.1, "cm"),
-          legend.title = element_text(margin = margin(b = 0.05, unit = "cm")))
+          legend.title = element_text(margin = margin(b = 0.05, unit = "cm")),
+          plot.title = element_text(margin = margin(b = 1)))
 }
 
-plot_fc_scatter("sc", "sALS_vs_Control",
+p <- plot_fc_scatter("sc", "sALS_vs_Control",
                 "sc", "C9orf72_vs_Control",
                 label_1 = "sALS",
                 label_2 = "C9orf72-ALS") + 
   scale_color_manual(values = c("darkslategrey", "#0CAA00", "#CC00FF"),
                      breaks = c("Both", "sALS", "C9orf72-ALS")) + 
   ggtitle("sALS vs C9orf72-ALS DEGs\nin cervical spinal cord")
-save_figure(plot = last_plot(),
+save_figure(plot = p,
             filename = paste0(plots_dir, "multivolcano_sc.pdf"),
-            height = 2, width = 2.5)
+            height = 1.8, width = 2.5)
 
-plot_fc_scatter("brain", "C9orf72_vs_Control",
+p <- plot_fc_scatter("brain", "C9orf72_vs_Control",
                 "sc", "C9orf72_vs_Control",
                 label_2 = "SC",
                 label_1 = "MCX") +
   scale_color_manual(values = c("darkslategrey", "#0073C2", "#EFC000")) +
   ggtitle("Motor cortex vs cervical spinal\ncord DEGs in C9orf72-ALS")
-save_figure(plot = last_plot(),
+save_figure(plot = p,
             filename = paste0(plots_dir, "multivolcano_c9.pdf"),
-            height = 2, width = 2.25)
+            height = 1.8, width = 2.25)
 
 # Slide versions of the two multivolcano plots, with gene labels ------------
 # Presentation deliverable, not a manuscript figure -- kept in its own

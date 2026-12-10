@@ -25,6 +25,8 @@ qc_theme <- theme(
   axis.ticks.x = element_blank(),
   legend.title = element_blank(),
   axis.title.x = element_blank(),
+  plot.margin = margin(0, 0, 0, 0),
+  legend.box.spacing = unit(0.01, "cm")
   )
 
 p_umi <- df %>% 
