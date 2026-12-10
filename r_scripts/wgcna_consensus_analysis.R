@@ -150,12 +150,12 @@ message2("Plotting module expression by group and tissue")
 p <- stats_df %>%
   ggplot(aes(x = tissue,
              y = emmean)) +
-  geom_crossbar(aes(ymin = asymp.LCL,
-                    ymax = asymp.UCL,
+  geom_crossbar(aes(ymin = lower.CL,
+                    ymax = upper.CL,
                     fill = group),
                 position = position_dodge(width = 1)) +
   geom_text(aes(label = .group,
-                y = (asymp.UCL + emmean) / 2,
+                y = (upper.CL + emmean) / 2,
                 group = group),
             position = position_dodge(width = 1)) +
   scale_fill_manual(values = c("dodgerblue1", "magenta1", "chartreuse1")) +
