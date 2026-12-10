@@ -251,7 +251,7 @@ for (i in seq_along(mois)){
 
 # ORA result plots --------------------------------------------------------
 
-ora <- read.csv(paste0(in_dir, mois[i], "_gsea.csv"))
+ora <- read.csv(paste0(in_dir, mois[i], "_ora.csv"))
 
 wrap_n <- c(17, 26)
 
